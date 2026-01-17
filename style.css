@@ -1,0 +1,256 @@
+/* -------------------------- Navy theme (clean) -------------------------- */
+/* Base */
+body {
+    font-family: 'Roboto', sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #0b1020; /* deep navy */
+    color: #e6f0ff;
+    background-image: linear-gradient(135deg, #071020 0%, #101a2b 100%);
+}
+
+.container {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 20px;
+}
+
+/* Heading */
+h1 {
+    text-align: center;
+    color: #dbe9ff;
+    font-size: 2.2rem;
+    text-shadow: 0 0 12px rgba(180,210,255,0.06);
+    margin-bottom: 20px;
+}
+
+/* Input section */
+.input-section,.input-real-selection {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+input[type="number"] {
+    width: 160px;
+    padding: 10px;
+    font-size: 15px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    background: rgba(255,255,255,0.04);
+    color: #eaf6ff;
+    backdrop-filter: blur(6px);
+}
+
+button {
+    padding: 10px 20px;
+    font-size: 15px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    color: #dff8ff;
+    cursor: pointer;
+    font-weight: 700;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    box-shadow: 0 6px 20px rgba(2,18,45,0.45), inset 0 -2px 0 rgba(255,255,255,0.02);
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(0,160,255,0.14);
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.spinner {
+    border: 3px solid rgba(255,255,255,0.06);
+    border-top: 3px solid #00c2ff;
+    border-radius: 50%;
+    width: 26px;
+    height: 26px;
+    animation: spin 1s linear infinite;
+}
+
+.hidden { display: none; }
+
+/* Remove the old panels layout as it's no longer needed */
+
+/* Center panel (Cached SMT) */
+.panel.csmt {
+    width: 500px;  /* Exact width as requested */
+    height: 200px; /* Exact height as requested */
+    min-width: unset; /* Remove min-width to keep exact 500px */
+    padding: 20px;    /* Adjusted padding for smaller size */
+    display: flex;
+    flex-direction: column;
+    margin: 0 auto;   /* Center horizontally */
+}
+
+/* Grid for all panels */
+.grid-panels {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: auto;
+    gap: 24px;
+    width: 100%;
+}
+
+/* Style for the middle row container */
+.middle-row {
+    grid-column: 1 / -1;  /* Span full width */
+    display: flex;
+    justify-content: center;
+    margin: 12px 0;
+}
+
+.panel {
+    padding: 20px;
+    border-radius: 14px;
+    background: rgba(10,14,28,0.5);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 30px rgba(2,12,30,0.6), 0 0 25px rgba(0,180,255,0.15);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: all 0.3s ease;
+}
+
+/* Make the top panel stand out more */
+.panel.csmt {
+    background: linear-gradient(165deg, 
+        rgba(15, 35, 20, 0.8) 0%,
+        rgba(20, 45, 25, 0.85) 40%,
+        rgba(25, 55, 30, 0.9) 100%
+    );
+    box-shadow: 0 15px 40px rgba(2,30,12,0.7),
+                0 0 35px rgba(0,255,180,0.25),
+                inset 0 0 50px rgba(0,255,150,0.05);
+    border: 1px solid rgba(100,255,150,0.15);
+    backdrop-filter: blur(12px);
+    position: relative;
+}
+
+/* Enhanced glow for main panel */
+.panel.csmt::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(
+        circle at 50% 30%,
+        rgba(0,255,180,0.08),
+        transparent 70%
+    );
+    pointer-events: none;
+}
+
+/* Adjust text colors for better contrast on green */
+.panel.csmt h2 {
+    color: #90ffda;
+    text-shadow: 0 0 15px rgba(0,255,180,0.3);
+    font-size: 1.4rem;
+    letter-spacing: 0.5px;
+}
+
+.panel.csmt .output-box {
+    background: rgba(0,20,10,0.3);
+    border-color: rgba(100,255,150,0.1);
+    min-height: 80px; /* Adjusted for new panel height */
+    max-height: 80px; /* Keep it contained */
+    margin: 10px 0;
+    font-size: 14px;  /* Maintain readable font size */
+}
+
+/* Normal SMT output box specific styling */
+.panel.normal .output-box {
+    min-height: 80px;
+    max-height: 80px;
+    margin: 10px 0;
+}
+
+.panel:hover {
+    box-shadow: 0 15px 40px rgba(2,12,30,0.7), 0 0 35px rgba(0,210,255,0.25);
+    transform: translateY(-2px);
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+    .grid-panels {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    .panel.csmt {
+        width: 100%;
+        height: auto;
+        min-height: 200px;
+    }
+    .panel.csmt .output-box {
+        min-height: 80px;
+        max-height: 80px;
+    }
+}
+
+.panel h2 { text-align: center; margin-bottom: 12px; color: #cfeaff; }
+
+.output-box {
+    flex: 1;
+    background: rgba(0,0,0,0.18);
+    padding: 12px;
+    border-radius: 10px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, 'Roboto Mono', monospace;
+    font-size: 13px;
+    border: 1px solid rgba(255,255,255,0.04);
+}
+
+.speedup {
+    margin-bottom: 20px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: #68fff0;
+    text-shadow: 0 0 12px rgba(100,255,220,0.12);
+    animation: pulse 1.2s infinite alternate;
+}
+
+.panel::after {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%; width: 200%; height: 200%;
+    background: linear-gradient(120deg, 
+        rgba(255,255,255,0) 20%, 
+        rgba(0,210,255,0.08) 45%,
+        rgba(140,255,255,0.12) 50%,
+        rgba(0,210,255,0.08) 55%,
+        rgba(255,255,255,0) 80%
+    );
+    transform: rotate(25deg);
+    animation: shimmer 3s ease-in-out infinite;
+    filter: blur(3px);
+}
+
+@keyframes shimmer {
+    0% { transform: translate(-100%, -100%) rotate(25deg); opacity: 0.5; }
+    50% { opacity: 1; }
+    100% { transform: translate(100%, 100%) rotate(25deg); opacity: 0.5; }
+}
+
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+@keyframes pulse {
+    from { text-shadow: 0 0 12px rgba(104,255,240,0.12); }
+    to   { text-shadow: 0 0 28px rgba(104,255,240,0.28); }
+}
+
+/* small responsive tweak */
+@media (max-width: 860px) {
+    .panels { flex-direction: column; }
+}

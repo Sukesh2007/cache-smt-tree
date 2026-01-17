@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Optimized Sparse Merkle Tree Benchmark</title>
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="container">
+    <h1>Optimized Sparse Merkle Tree Benchmark</h1>
+    
+    <div class="input-section">
+        <input type="number" id="numTx" value="64" min="1" placeholder="Number of transactions">
+        <input type="number" id="sizeTx" value="64" min="1" placeholder="Cache Size">
+        <button id="runBtn">Run Benchmark</button>
+        <div id="spinner" class="spinner hidden"></div>
+    </div>
+
+    <!-- Grid for all panels -->
+    <div class="grid-panels">
+        <!-- Normal SMT -->
+        <div class="panel normal shimmer">
+            <h2>Normal SMT</h2>
+            <pre id="normalOutput" class="output-box"></pre>
+        </div>
+
+        <!-- Hashmap Cache -->
+        <div class="panel hashmap shimmer">
+            <h2>HashMap Cache</h2>
+            <div class="input-section">
+                <button id="runAvlBtn" class="avl-button">Run Hashmap Benchmark</button>
+                <div id="avlSpinner" class="spinner hidden"></div>
+            </div>
+            <pre id="avlOutput" class="output-box"></pre>
+            <div id="avlSpeedup" class="speedup hidden"></div>
+        </div>
+
+        <!-- Middle Row: Cached SMT -->
+        <div class="middle-row">
+            <div class="panel csmt shimmer">
+                <h2>Cached SMT</h2>
+                <pre id="csmtOutput" class="output-box"></pre>
+                <div id="speedup" class="speedup hidden"></div>
+            </div>
+        </div>
+
+        <!-- AVL Cache -->
+        <div class="panel avl shimmer">
+            <h2>AVL Cache</h2>
+            <div class="input-section">
+                <button id="run-Avl-Btn" class="avl-real-button">Run AVL Benchmark</button>
+                <div id="avlRealSpinner" class="spinner hidden"></div>
+            </div>
+            <pre id="avl-real-Output" class="output-box"></pre>
+            <div id="avl-real-Speedup" class="speedup hidden"></div>
+        </div>
+
+        <!-- Min Heap Cache -->
+        <div class="panel heap shimmer">
+            <h2>Min Heap Cache</h2>
+            <div class="input-section">
+                <button id="run-Heap-Btn" class="avl-real-button">Run MinHeap Benchmark</button>
+                <div id="HeapRealSpinner" class="spinner hidden"></div>
+            </div>
+            <pre id="heap-real-Output" class="output-box"></pre>
+            <div id="heap-real-Speedup" class="speedup hidden"></div>
+        </div>
+    </div>
+    </div>
+    
+</div>
+
+<script>
+    var x = -1;
+const runBtn = document.getElementById("runBtn");
+const runAvlBtn = document.getElementById("runAvlBtn");
+const spinner = document.getElementById("spinner");
+const avlSpinner = document.getElementById("avlSpinner");
+const speedupDiv = document.getElementById("speedup");
+const avlSpeedupDiv = document.getElementById("avlSpeedup");
+const avlRealSpeedDiv = document.getElementById("avl-real-Speedup");
+const avlRealOutput = document.getElementById("avl-real-Output");
+const avlRealSpinner = document.getElementById("avlRealSpinner");
+const runAvlrealBtn = document.getElementById("run-Avl-Btn");
+const runHeapBtn = document.getElementById("run-Heap-Btn");
+const heapSpinner = document.getElementById("HeapRealSpinner");
+const heapOutput = document.getElementById("heap-real-Output");
+const heapHidden = document.getElementById("heap-real-Speedup");
+
+runBtn.addEventListener("click", () => {
+    const numTx = document.getElementById("numTx").value;
+    const Cache = document.getElementById("sizeTx").value;
+    document.getElementById("normalOutput").textContent = "";
+    document.getElementById("csmtOutput").textContent = "";
+    speedupDiv.classList.add("hidden");
+
+    spinner.classList.remove("hidden");
+    runBtn.disabled = true;
+
+    fetch("/run", {
+        method: "POST",
+        body: new URLSearchParams({num_tx: numTx, cache: Cache}),
+        headers: {"Content-Type": "application/x-www-form-urlencoded"}
+    })
+    .then(res => res.json())
+    .then(data => {
+        spinner.classList.add("hidden");
+        runBtn.disabled = false;
+
+        const lines = data.output.replace(/\r/g,"").split("\n");
+        let normalText = [], csmtText = [];
+        let normalTime = 0, csmtTime = 0;
+
+        lines.forEach(line => {
+            if (line.includes("CSMT total proof generation time")) {
+                let match = line.match(/CSMT total proof generation time for \d+ proofs: (\d+)/);
+                if(match){csmtTime = parseInt(match[1]);
+                    x = csmtTime;
+                }
+                csmtText.push(line);
+            }
+            else if (line.includes("Normal SMT total proof generation time")) {
+                let match = line.match(/Normal SMT total proof generation time for \d+ proofs: (\d+)/);
+                if(match) normalTime = parseInt(match[1]);
+                normalText.push(line);
+            }
+            else if (line.includes("Normal SMT")) normalText.push(line);
+            else if (line.includes("CSMT")) csmtText.push(line);
+            else if(line.includes("csmt dblookup")) csmtText.push(line);
+            else if(line.includes("normal dblookup")) normalText.push(line);
+        });
+
+        document.getElementById("normalOutput").textContent = normalText.join("\n");
+        document.getElementById("csmtOutput").textContent = csmtText.join("\n");
+
+        if(normalTime > 0 && csmtTime > 0){
+            let faster = ((normalTime - csmtTime) / csmtTime).toFixed(1);
+            speedupDiv.innerHTML = `⚡ Cached SMT is ${faster}x faster in proof generation!`;
+            speedupDiv.classList.remove("hidden");
+        }
+
+    })
+    .catch(err => {
+        spinner.classList.add("hidden");
+        runBtn.disabled = false;
+        alert("Error running benchmark: " + err);
+    });
+});
+
+    runAvlBtn.addEventListener("click", () => {
+        const numTx = document.getElementById("numTx").value;
+        const Cache = document.getElementById("sizeTx").value;
+    document.getElementById("avlOutput").textContent = "";
+    avlSpeedupDiv.classList.add("hidden");
+        avlSpinner.classList.remove("hidden");
+        runAvlBtn.disabled = true;
+
+    fetch("/run-avl", {
+        method: "POST",
+        body: new URLSearchParams({num_tx: numTx, cache: Cache}),
+        headers: {"Content-Type": "application/x-www-form-urlencoded"}
+    })
+    .then(res => res.json())
+    .then(data => {
+            avlSpinner.classList.add("hidden");
+            runAvlBtn.disabled = false;
+
+        const lines = data.output.replace(/\r/g,"").split("\n");
+        let avlText = [];
+        let normalText = [];
+        let avlTime = 0;
+        let normalTime = 0;
+
+        lines.forEach(line => {
+            if(line.includes("CSMT build time")){
+                avlText.push(line);
+            }
+            else if (line.includes("CSMT total proof generation time")) {
+                let match = line.match(/CSMT total proof generation time for \d+ proofs: (\d+)/);
+                if(match) avlTime = parseInt(match[1]);
+                avlText.push(line);
+            }
+            else if(line.includes("CSMT Root hash")) avlText.push(line);
+            else if(line.includes("cach looks:")) avlText.push(line);
+        });
+
+        document.getElementById("avlOutput").textContent = avlText.join("\n");
+
+        if(avlTime > 0){
+
+                avlSpeedupDiv.innerHTML = `Hashmap is ${((avlTime-x)/avlTime).toFixed(1)}x slower than CSMT!`;
+            avlSpeedupDiv.classList.remove("hidden");
+        }
+    })
+    .catch(err => {
+            avlSpinner.classList.add("hidden");
+            runAvlBtn.disabled = false;
+        alert("Error running AVL benchmark: " + err);
+    });
+    });
+    runAvlrealBtn.addEventListener("click", () => {
+        const numTx = document.getElementById("numTx").value;
+        const Cache = document.getElementById("sizeTx").value;
+    // reset UI
+    avlRealOutput.textContent = "";
+    avlRealSpeedDiv.classList.add("hidden");
+    // show the real spinner and disable the button while running
+    avlRealSpinner.classList.remove("hidden");
+    runAvlrealBtn.disabled = true;
+
+    fetch("/run-avl-real", {
+        method: "POST",
+        body: new URLSearchParams({num_tx: numTx , cache: Cache}),
+        headers: {"Content-Type": "application/x-www-form-urlencoded"}
+    })
+    .then(res => res.json())
+    .then(data => {
+            // hide spinner and re-enable button
+            avlRealSpinner.classList.add("hidden");
+            runAvlrealBtn.disabled = false;
+
+        const lines = data.output.replace(/\r/g,"").split("\n");
+        let avlText = [];
+        let normalText = [];
+        let avlTime = 0;
+        let normalTime = 0;
+
+        lines.forEach(line => {
+            if(line.includes("CSMT build time")){
+                avlText.push(line);
+            }
+            else if (line.includes("CSMT total proof generation time")) {
+                let match = line.match(/CSMT total proof generation time for \d+ proofs: (\d+)/);
+                if(match) avlTime = parseInt(match[1]);
+                avlText.push(line);
+            }
+            else if(line.includes("Root hash")) avlText.push(line);
+            else if(line.includes("dblookup:")) avlText.push(line)
+        });
+
+        avlRealOutput.textContent = avlText.join("\n");
+
+        if (avlTime > 0) {
+            avlRealSpeedDiv.innerHTML = `AVLCache is ${((avlTime - x) / avlTime).toFixed(1)}x slower than CSMT!`;
+            avlRealSpeedDiv.classList.remove("hidden");
+        }
+    })
+    .catch(err => {
+            // ensure spinner hidden and button re-enabled on error
+            avlRealSpinner.classList.add("hidden");
+            runAvlrealBtn.disabled = false;
+        alert("Error running AVL benchmark: " + err);
+    });
+    });
+
+    runHeapBtn.addEventListener("click", () => {
+        const Cache = document.getElementById("sizeTx").value;
+        const numTx = document.getElementById("numTx").value;
+        // reset UI
+        heapOutput.textContent = "";
+        heapHidden.classList.add("hidden");
+        // show spinner and disable button while running
+        heapSpinner.classList.remove("hidden");
+        runHeapBtn.disabled = true;
+
+        fetch("/run-min-heap", {
+            method: "POST",
+            body: new URLSearchParams({num_tx: numTx , cache: Cache}),
+            headers: {"Content-Type": "application/x-www-form-urlencoded"}
+        })
+        .then(res => res.json())
+        .then(data => {
+            // hide spinner and re-enable button
+            heapSpinner.classList.add("hidden");
+            runHeapBtn.disabled = false;
+
+            const lines = data.output.replace(/\r/g,"").split("\n");
+            let heapText = [];
+            let heapTime = 0;
+
+            lines.forEach(line => {
+                if(line.includes("CSMT build time")){
+                    heapText.push(line);
+                }
+                else if (line.includes("CSMT total proof generation time")) {
+                    let match = line.match(/CSMT total proof generation time for \d+ proofs: (\d+)/);
+                    if(match) heapTime = parseInt(match[1]);
+                    heapText.push(line);
+                }
+                else if(line.includes("CSMT Root hash")) heapText.push(line);
+                else if(line.includes("min-heap dblookups")) heapText.push(line);
+            });
+
+            heapOutput.textContent = heapText.join("\n");
+
+            if (heapTime > 0) {
+                heapHidden.innerHTML = `MinHeap is ${((heapTime - x) / heapTime).toFixed(1)}x slower than CSMT!`;
+                heapHidden.classList.remove("hidden");
+            }
+        })
+        .catch(err => {
+            // ensure spinner hidden and button re-enabled on error
+            heapSpinner.classList.add("hidden");
+            runHeapBtn.disabled = false;
+            alert("Error running MinHeap benchmark: " + err);
+        });
+    });
+</script>
+
+</body>
+</html>
